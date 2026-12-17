@@ -63,3 +63,7 @@ On the L293D shield, **pin 11 is also the PWM pin of motor M1**. The sketch uses
 ## Possible extensions
 
 PWM speed control (after freeing pin 11), obstacle avoidance with an ultrasonic sensor, a camera, or Wi-Fi control with an ESP32.
+
+## License
+
+[MIT](LICENSE) (c) 2026 Pawan Singh.
