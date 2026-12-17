@@ -43,10 +43,10 @@ void loop() {
       case 'B':  // Backward command
         moveBackward();
         break;
-      case 'L':  // Left command (turn left by moving motor 1 and motor 2 in opposite directions)
+      case 'L':  // Left command
         turnLeft();
         break;
-      case 'R':  // Right command (turn right by moving motor 3 and motor 4 in opposite directions)
+      case 'R':  // Right command
         turnRight();
         break;
       case 'S':  // Stop all motors
@@ -75,20 +75,20 @@ void moveBackward() {
   motor4.run(BACKWARD);
 }
 
-// Function to turn the vehicle left (motor 1 and motor 2 in opposite directions)
+// Turn left: motors 1 and 2 drive forward, motors 3 and 4 coast (released)
 void turnLeft() {
-  motor1.run(FORWARD);  // Motor 1 moves backward
-  motor2.run(FORWARD);   // Motor 2 moves forward
-  motor3.run(RELEASE);   // Motor 3 moves forward
-  motor4.run(RELEASE);  // Motor 4 moves backward
+  motor1.run(FORWARD);
+  motor2.run(FORWARD);
+  motor3.run(RELEASE);
+  motor4.run(RELEASE);
 }
 
-// Function to turn the vehicle right (motor 3 and motor 4 in opposite directions)
+// Turn right: motors 3 and 4 drive forward, motors 1 and 2 coast (released)
 void turnRight() {
-  motor1.run(RELEASE);   // Motor 1 moves forward
-  motor2.run(RELEASE);  // Motor 2 moves backward
-  motor3.run(FORWARD);  // Motor 3 moves backward
-  motor4.run(FORWARD);   // Motor 4 moves forward
+  motor1.run(RELEASE);
+  motor2.run(RELEASE);
+  motor3.run(FORWARD);
+  motor4.run(FORWARD);
 }
 
 // Function to stop all motors

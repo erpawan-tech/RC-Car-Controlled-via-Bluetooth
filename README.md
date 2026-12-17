@@ -1,106 +1,65 @@
-# Bluetooth Controlled RC Car using Arduino
+# Bluetooth-Controlled RC Car (Arduino UNO + HC-05)
 
-## 📌 Introduction
-This project demonstrates the design and development of a **Bluetooth controlled RC car** using **Arduino UNO**.  
-The vehicle is controlled wirelessly through a **smartphone** using Bluetooth communication.  
-The project helps in understanding embedded systems, motor control, and wireless communication.
+A four-wheel RC car driven from a smartphone over Bluetooth. An **HC-05** module receives single-character commands from a phone app; an **Arduino UNO** decodes them and drives four DC motors through an **L293D motor driver shield**.
 
----
+![Arduino](https://img.shields.io/badge/Arduino_UNO-00878F?style=flat&logo=arduino&logoColor=white)
+![C++](https://img.shields.io/badge/C++-00599C?style=flat&logo=cplusplus&logoColor=white)
+![Bluetooth](https://img.shields.io/badge/Bluetooth_HC--05-0082FC?style=flat&logo=bluetooth&logoColor=white)
 
-## 🎯 Objective
-- To design a Bluetooth controlled robotic car  
-- To control DC motors using a motor driver  
-- To understand Bluetooth communication using HC-05  
-- To gain hands-on experience with Arduino programming  
+Circuit diagram: [RC car via bluetooth control Diagram.pdf](RC%20car%20via%20bluetooth%20control%20Diagram.pdf)
 
----
+## How it works
 
-## 🧩 Components & Modules Used
+```
+Phone app ──Bluetooth──> HC-05 ──UART 9600──> Arduino UNO (pins 10/11, SoftwareSerial) ──> L293D shield ──> 4 DC motors
+```
 
-### Hardware Components
-- Arduino UNO  
-- L293D Motor Driver Shield  
-- Bluetooth Module (HC-05)  
-- DC Motors (4 × 9V)  
-- Wheels and Chassis  
-- Power Supply (6–9V Battery)  
-- On/Off Switch  
-- Connecting Wires  
+## Hardware
 
-### Software Used
-- Arduino IDE  
-- Bluetooth Controller Mobile Application  
+| Part | Detail |
+|---|---|
+| Controller | Arduino UNO |
+| Motor driver | L293D motor driver shield (Adafruit Motor Shield v1 compatible, `AFMotor` library) |
+| Bluetooth | HC-05, 9600 baud |
+| Motors | 4 x DC gear motor on shield ports M1-M4 |
+| Power | 6-9 V battery pack with an on/off switch |
 
----
+### Wiring
 
-## 💻 Programming Language
-- Embedded C / C++ (Arduino based)
+| HC-05 | Arduino UNO | Note |
+|---|---|---|
+| VCC | 5V | |
+| GND | GND | |
+| TXD | pin 10 (SoftwareSerial RX) | |
+| RXD | pin 11 (SoftwareSerial TX) | HC-05 RX is 3.3 V logic: use a 1 k / 2 k divider |
 
----
+Motors: M1, M2 on one side and M3, M4 on the other (see the turn logic below).
 
-## ⚙️ Working Principle
-The RC car is controlled using a smartphone through Bluetooth communication.  
-The mobile application sends control commands such as **forward, backward, left, and right**.  
-These commands are received by the **HC-05 Bluetooth module**, which sends them to the **Arduino UNO**.  
-The Arduino processes the received data and controls the motors via the **L293D motor driver shield**, allowing the car to move in the desired direction.
+## Commands
 
----
+Any Bluetooth serial controller app that sends single characters works.
 
-## 📐 Circuit Diagram Explanation
+| Character | Action |
+|---|---|
+| `F` | forward (all four motors forward) |
+| `B` | backward (all four motors backward) |
+| `L` | left (M1, M2 forward; M3, M4 coast) |
+| `R` | right (M3, M4 forward; M1, M2 coast) |
+| `S` | stop |
+| anything else | stop (safe default) |
 
-### Arduino UNO
-Arduino UNO acts as the main controller of the system.  
-It receives commands from the Bluetooth module and generates control signals for the motor driver.
+All motors run at full speed (`setSpeed(255)`). Each received character is echoed on the USB serial monitor (9600 baud) for debugging.
 
-### Bluetooth Module (HC-05)
-The HC-05 module enables wireless communication between the smartphone and Arduino.  
-The TX pin of the Bluetooth module is connected to the RX pin of Arduino, and RX is connected to TX.
+## Build and upload
 
-### L293D Motor Driver Shield
-The motor driver shield is used to control the speed and direction of the DC motors.  
-It supplies sufficient current to the motors and protects the Arduino from high current draw.
+1. Install the **Adafruit Motor Shield library (v1, `AFMotor`)** from the Arduino Library Manager. `SoftwareSerial` is built in.
+2. Open [`bluetooth_rc_car.ino`](bluetooth_rc_car.ino), select **Arduino UNO**, upload.
+3. Pair the phone with the HC-05 (default PIN usually `1234`), connect from the app and send the commands.
 
-### DC Motors
-Four DC motors are connected to the motor driver shield.  
-These motors are responsible for the movement of the RC car in different directions.
+## Known limitation
 
-### Power Supply
-A 6–9V battery is used to power the entire system.  
-A switch is provided to safely turn the system ON or OFF.
+On the L293D shield, **pin 11 is also the PWM pin of motor M1**. The sketch uses pin 11 as SoftwareSerial TX. It works because the sketch never transmits to the HC-05 and all motors run at full speed, but speed control on M1 or sending data back to the phone would conflict. For a cleaner design, move the HC-05 to free pins such as A0/A1.
 
----
+## Possible extensions
 
-## 📱 Applications
-- Wireless robotic vehicles  
-- Educational and academic projects  
-- Embedded system learning  
-- Prototype for smart vehicle control  
-
----
-
-## ✅ Advantages
-- Wireless control using Bluetooth  
-- Simple and low-cost design  
-- Easy to understand and modify  
-- Suitable for beginners  
-
----
-
-## 🔚 Conclusion
-This project successfully demonstrates a **Bluetooth controlled RC car using Arduino**.  
-It provides practical knowledge of Bluetooth communication, motor control, and embedded programming.  
-The project can be further enhanced by adding sensors, cameras, or IoT features.
-
----
-
-## 🚀 Future Enhancements
-- Obstacle avoidance using ultrasonic sensor  
-- Speed control using PWM  
-- Camera integration  
-- IoT-based control using Wi-Fi  
-
----
-
-## 👨‍🎓 Author
-**Erpawan-tech**
-Project – Arduino & Embedded Systems
+PWM speed control (after freeing pin 11), obstacle avoidance with an ultrasonic sensor, a camera, or Wi-Fi control with an ESP32.
